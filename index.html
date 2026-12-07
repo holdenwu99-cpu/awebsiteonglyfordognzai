@@ -1740,23 +1740,70 @@
         }
 
         async function loadDataFromGithub(repo) {
-            const response = await fetch(`https://api.github.com/repos/${repo}/contents/data.json`);
-            
-            if (!response.ok) {
-                if (response.status === 404) {
-                    // 仓库中没有数据文件，使用默认数据
-                    data = getDefaultData();
-                    return;
+            let remoteData = null;
+
+            // 1. 如果配置了 Token（管理员模式），优先走带认证的 GitHub API（额度高且实时最新）
+            if (settings && settings.githubToken) {
+                try {
+                    const response = await fetch(`https://api.github.com/repos/${repo}/contents/data.json`, {
+                        headers: {
+                            'Authorization': `token ${settings.githubToken}`,
+                            'Accept': 'application/vnd.github.v3+json'
+                        },
+                        cache: 'no-store'
+                    });
+                    if (response.ok) {
+                        const result = await response.json();
+                        const content = decodeURIComponent(escape(atob(result.content)));
+                        remoteData = JSON.parse(content);
+                    }
+                } catch (e) {
+                    console.warn('Authenticated GitHub API load failed, falling back:', e);
                 }
-                throw new Error('Failed to load data');
             }
-            
-            const result = await response.json();
-            const content = decodeURIComponent(escape(atob(result.content)));
-            const remoteData = JSON.parse(content);
-            
-            // 兼容旧数据格式
+
+            // 2. 同源静态文件 ./data.json（无 GitHub API 频率限制，速度最快且最稳定）
+            if (!remoteData && repo === DEFAULT_REPO && window.location.protocol.startsWith('http')) {
+                try {
+                    const response = await fetch(`./data.json?t=${Date.now()}`, { cache: 'no-store' });
+                    if (response.ok) {
+                        remoteData = await response.json();
+                    }
+                } catch (e) {
+                    console.warn('Static ./data.json load failed, falling back:', e);
+                }
+            }
+
+            // 3. 备选：GitHub Raw 文件（无 API 60次/小时限制）
+            if (!remoteData) {
+                try {
+                    const response = await fetch(`https://raw.githubusercontent.com/${repo}/main/data.json?t=${Date.now()}`, { cache: 'no-store' });
+                    if (response.ok) {
+                        remoteData = await response.json();
+                    }
+                } catch (e) {
+                    console.warn('GitHub raw load failed, falling back:', e);
+                }
+            }
+
+            // 4. 最后备选：匿名 GitHub API
+            if (!remoteData) {
+                const response = await fetch(`https://api.github.com/repos/${repo}/contents/data.json`);
+                if (!response.ok) {
+                    if (response.status === 404) {
+                        data = getDefaultData();
+                        return;
+                    }
+                    throw new Error('Failed to load data');
+                }
+                const result = await response.json();
+                const content = decodeURIComponent(escape(atob(result.content)));
+                remoteData = JSON.parse(content);
+            }
+
+            // 兼容旧数据格式，并同步更新本地缓存，避免下次离线/异常回退到过期旧数据
             data = normalizeData(remoteData);
+            saveLocalData();
         }
 
         function loadLocalData() {
