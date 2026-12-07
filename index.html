@@ -520,6 +520,37 @@
             height: 22px;
         }
 
+        /* 子分类筛选标签 */
+        .subcat-filter {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .subcat-tag {
+            padding: 6px 14px;
+            border-radius: 9999px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            background: var(--bg-secondary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            user-select: none;
+        }
+
+        .subcat-tag:hover {
+            background: var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .subcat-tag.active {
+            background: var(--accent-color-light);
+            color: var(--accent-color);
+            font-weight: 600;
+        }
+
         .card-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -1643,6 +1674,7 @@
         let settings = null;
         let isAdminMode = false;
         let currentCategory = 'all';
+        let currentSubCategory = 'all'; // 'all' 或子分类 id
         let searchKeyword = '';
         let editingSiteId = null;
         let editingCategoryId = null;
@@ -2235,9 +2267,15 @@
 
         function selectCategory(categoryId) {
             currentCategory = categoryId;
+            currentSubCategory = 'all'; // 切换分类时重置子分类筛选
             renderSidebar();
             renderContent();
             toggleMobileMenu(false);
+        }
+
+        function selectSubCategory(subCatId) {
+            currentSubCategory = subCatId;
+            renderContent();
         }
 
         function toggleCategory(categoryId) {
@@ -2258,6 +2296,11 @@
                 const childCats = data.categories.filter(c => c.parent === currentCategory).map(c => c.id);
                 const allCats = [currentCategory, ...childCats];
                 sites = sites.filter(s => allCats.includes(s.category));
+                
+                // 子分类筛选
+                if (currentSubCategory !== 'all') {
+                    sites = sites.filter(s => s.category === currentSubCategory);
+                }
             }
             
             if (searchKeyword) {
@@ -2303,6 +2346,27 @@
                     <span style="font-size: 14px; color: var(--text-tertiary); font-weight: normal;">${sites.length} 个网站</span>
                 </div>
             `;
+            
+            // 子分类筛选标签（当分类有子分类时显示）
+            if (currentCategory !== 'all') {
+                const childCats = data.categories.filter(c => c.parent === currentCategory);
+                if (childCats.length > 0) {
+                    const allCount = sites.length;
+                    const allActive = currentSubCategory === 'all' ? 'active' : '';
+                    
+                    html += `<div class="subcat-filter">
+                        <span class="subcat-tag ${allActive}" onclick="selectSubCategory('all')">全部</span>
+                    `;
+                    
+                    childCats.forEach(child => {
+                        const count = data.sites.filter(s => s.category === child.id).length;
+                        const active = currentSubCategory === child.id ? 'active' : '';
+                        html += `<span class="subcat-tag ${active}" onclick="selectSubCategory('${child.id}')">${child.iconEmoji || ''} ${child.name}</span>`;
+                    });
+                    
+                    html += `</div>`;
+                }
+            }
             
             if (currentCategory === 'all' && Object.keys(groupedSites).length > 1) {
                 Object.keys(groupedSites).forEach(catId => {
