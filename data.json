@@ -120,6 +120,17 @@
       "iconType": "emoji",
       "iconEmoji": "",
       "platform": "online"
+    },
+    {
+      "id": "1796635295957",
+      "name": "FLOW",
+      "url": "https://flow.google.com/",
+      "category": "cat_1795242957687",
+      "desc": "GOOGLE FLOW",
+      "icon": "",
+      "iconType": "emoji",
+      "iconEmoji": "",
+      "platform": "online"
     }
   ]
 }
