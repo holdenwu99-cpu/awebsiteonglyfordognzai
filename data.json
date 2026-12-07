@@ -109,6 +109,17 @@
       "iconType": "emoji",
       "iconEmoji": "",
       "platform": "online"
+    },
+    {
+      "id": "1796635245653",
+      "name": "FlOVA",
+      "url": "https://flova.tv/zh-CN/?_from=global",
+      "category": "cat_1795242957687",
+      "desc": "在线生视频",
+      "icon": "",
+      "iconType": "emoji",
+      "iconEmoji": "",
+      "platform": "online"
     }
   ]
 }
