@@ -139,6 +139,17 @@
       "iconType": "image",
       "iconEmoji": "",
       "platform": "online"
+    },
+    {
+      "id": "1797056283800",
+      "name": "FlyingBird",
+      "url": "https://flyingbird.pro/user",
+      "category": "cat_1794631227625",
+      "desc": "VPN",
+      "icon": "",
+      "iconType": "emoji",
+      "iconEmoji": "",
+      "platform": "online"
     }
   ]
 }
