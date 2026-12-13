@@ -150,6 +150,17 @@
       "iconType": "emoji",
       "iconEmoji": "",
       "platform": "online"
+    },
+    {
+      "id": "1797161217685",
+      "name": "Gemini 3.8",
+      "url": "https://gemini38.holden-wu99.workers.dev/",
+      "category": "cat_1794631227625",
+      "desc": "",
+      "icon": "",
+      "iconType": "emoji",
+      "iconEmoji": "",
+      "platform": "online"
     }
   ]
 }
