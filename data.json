@@ -52,7 +52,8 @@
       "desc": "抖音/B站/U管",
       "icon": "",
       "iconType": "emoji",
-      "iconEmoji": ""
+      "iconEmoji": "",
+      "platform": "online"
     },
     {
       "id": "1795242998434",
@@ -62,7 +63,8 @@
       "desc": "TTS",
       "icon": "",
       "iconType": "emoji",
-      "iconEmoji": ""
+      "iconEmoji": "",
+      "platform": "online"
     },
     {
       "id": "1795243061506",
@@ -72,7 +74,8 @@
       "desc": "英语学习",
       "icon": "",
       "iconType": "emoji",
-      "iconEmoji": ""
+      "iconEmoji": "",
+      "platform": "online"
     },
     {
       "id": "1795683007172",
@@ -146,17 +149,6 @@
       "url": "https://flyingbird.pro/user",
       "category": "cat_1797056260125",
       "desc": "VPN",
-      "icon": "",
-      "iconType": "emoji",
-      "iconEmoji": "",
-      "platform": "online"
-    },
-    {
-      "id": "1797161217685",
-      "name": "Gemini 3.8",
-      "url": "https://gemini38.holden-wu99.workers.dev/",
-      "category": "cat_1795242957687",
-      "desc": "Gemini 3.8 TTS",
       "icon": "",
       "iconType": "emoji",
       "iconEmoji": "",
