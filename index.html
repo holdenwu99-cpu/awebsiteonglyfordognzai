@@ -2756,6 +2756,7 @@
         const STORAGE_KEY = 'personal_nav_data';
         const SETTINGS_KEY = 'personal_nav_settings';
         const ADMIN_KEY = 'personal_nav_admin';
+        const DIRTY_KEY = 'personal_nav_dirty';
         const DEFAULT_REPO = 'holdenwu99-cpu/awebsiteonglyfordognzai';
 
         // 开源线性 SVG 图标库（原创/Lucide 风格，MIT 许可）
@@ -2908,7 +2909,16 @@
             applySettings();
 
             const repo = getRepo();
-            if (repo) {
+            const hasLocalData = !!localStorage.getItem(STORAGE_KEY);
+            const hasUnsynced = isLocalDirty() && hasLocalData;
+
+            if (hasUnsynced) {
+                loadLocalData();
+                syncStatus = 'dirty';
+                setTimeout(() => {
+                    showToast('检测到有未同步到 GitHub 的本地修改，已为你保留（点击右上角「未同步」可重试）', 'info', 5500);
+                }, 400);
+            } else if (repo) {
                 try {
                     await loadDataFromGithub(repo);
                 } catch (e) {
@@ -2923,6 +2933,15 @@
             renderSidebar();
             renderContent();
             setupAdminEntrance();
+        }
+
+        function isLocalDirty() {
+            return localStorage.getItem(DIRTY_KEY) === 'true';
+        }
+
+        function setLocalDirty(dirty) {
+            if (dirty) localStorage.setItem(DIRTY_KEY, 'true');
+            else localStorage.removeItem(DIRTY_KEY);
         }
 
         function getRepo() {
@@ -2996,7 +3015,7 @@
             }
 
             data = normalizeData(remoteData);
-            saveLocalData();
+            saveLocalData(false);
         }
 
         function loadLocalData() {
@@ -3009,12 +3028,14 @@
                 }
             } else {
                 data = getDefaultData();
-                saveLocalData();
+                saveLocalData(false);
             }
         }
 
-        function saveLocalData() {
+        function saveLocalData(markDirty = true) {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            if (markDirty) setLocalDirty(true);
+            else setLocalDirty(false);
         }
 
         function getDefaultData() {
@@ -3305,6 +3326,7 @@
         }
 
         async function verifyGithubToken() {
+            const hadDirty = isLocalDirty();
             syncStatus = 'syncing';
             updateSyncIndicator();
             try {
@@ -3315,7 +3337,7 @@
                     }
                 });
                 if (response.ok) {
-                    syncStatus = 'success';
+                    syncStatus = hadDirty ? 'dirty' : 'success';
                 } else if (response.status === 401 || response.status === 403 || response.status === 404) {
                     syncStatus = 'error';
                     showToast('GitHub Token 无效或权限不足，请在设置中重新配置', 'error', 5000);
@@ -4318,11 +4340,11 @@
                 showToast('已添加新网址', 'success');
             }
 
-            saveLocalData();
-            autoSyncToGithub();
+            saveLocalData(true);
             renderSidebar();
             renderContent();
             closeSiteModal();
+            triggerImmediateSync();
         }
 
         function deleteSite(id) {
@@ -4525,11 +4547,11 @@
                 showToast('已添加新分类', 'success');
             }
 
-            saveLocalData();
-            autoSyncToGithub();
+            saveLocalData(true);
             renderSidebar();
             renderContent();
             closeCategoryModal();
+            triggerImmediateSync();
         }
 
         // ==================== 确认删除弹窗 ====================
@@ -4743,7 +4765,9 @@
                 const remoteData = JSON.parse(content);
                 if (remoteData.categories && remoteData.sites) {
                     data = normalizeData(remoteData);
-                    saveLocalData();
+                    saveLocalData(false);
+                    syncStatus = 'success';
+                    updateSyncIndicator();
                     renderSidebar();
                     renderContent();
                     showToast('已从 GitHub 拉取最新数据', 'success');
@@ -4794,7 +4818,14 @@
                     el.classList.add('error');
                     iconWrap.innerHTML = '<span class="sync-dot"></span>';
                     textEl.textContent = '同步失败';
-                    el.title = '同步失败，点击重试';
+                    el.title = '同步失败，点击重试上传到 GitHub';
+                    el.onclick = () => syncToGithub();
+                    break;
+                case 'dirty':
+                    el.classList.add('unconfigured');
+                    iconWrap.innerHTML = '<span class="sync-dot" style="background: var(--warning);"></span>';
+                    textEl.textContent = '未同步';
+                    el.title = '本地有未同步修改，点击立即同步到 GitHub';
                     el.onclick = () => syncToGithub();
                     break;
                 default:
@@ -4806,8 +4837,22 @@
             }
         }
 
-        async function syncToGithub() {
-            if (!settings.githubRepo || !settings.githubToken) return;
+        let syncInFlight = false;
+        let syncPendingAgain = false;
+
+        async function syncToGithub(retryCount = 0) {
+            if (!hasGithubSyncConfig()) {
+                syncStatus = 'dirty';
+                updateSyncIndicator();
+                showToast('当前未配置 GitHub Token，修改仅保存在本地浏览器', 'error', 4200);
+                return false;
+            }
+            if (syncInFlight) {
+                syncPendingAgain = true;
+                return false;
+            }
+            syncInFlight = true;
+            syncPendingAgain = false;
             syncStatus = 'syncing';
             updateSyncIndicator();
 
@@ -4823,6 +4868,8 @@
                 if (getResponse.ok) {
                     const result = await getResponse.json();
                     sha = result.sha;
+                } else if (getResponse.status === 401 || getResponse.status === 403) {
+                    throw new Error(`Token 无效或无写入权限 (HTTP ${getResponse.status})`);
                 }
 
                 const content = btoa(unescape(encodeURIComponent(JSON.stringify(data, null, 2))));
@@ -4838,16 +4885,50 @@
                     },
                     body: JSON.stringify(body)
                 });
-                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                if (response.status === 409 && retryCount < 2) {
+                    syncInFlight = false;
+                    return await syncToGithub(retryCount + 1);
+                }
+                if (!response.ok) {
+                    const errText = await response.text().catch(() => '');
+                    throw new Error(`HTTP ${response.status}${errText ? ' - ' + errText.slice(0, 60) : ''}`);
+                }
 
+                setLocalDirty(false);
                 syncStatus = 'success';
                 updateSyncIndicator();
+                return true;
             } catch (e) {
                 console.error('Sync to GitHub failed:', e);
                 syncStatus = 'error';
                 updateSyncIndicator();
-                showToast('GitHub 同步失败，数据已保存在本地，请在设置中重试', 'error', 5000);
+                showToast('GitHub 同步失败：' + e.message + '（修改已暂存本地，点右上角可重试）', 'error', 5500);
+                return false;
+            } finally {
+                syncInFlight = false;
+                if (syncPendingAgain) {
+                    syncPendingAgain = false;
+                    setTimeout(() => syncToGithub(), 250);
+                }
             }
+        }
+
+        function hasGithubSyncConfig() {
+            return !!(settings && settings.githubRepo && settings.githubToken);
+        }
+
+        function triggerImmediateSync() {
+            if (syncTimer) {
+                clearTimeout(syncTimer);
+                syncTimer = null;
+            }
+            if (!hasGithubSyncConfig()) {
+                syncStatus = 'dirty';
+                updateSyncIndicator();
+                showToast('未配置 GitHub Token，本次修改仅保存在当前浏览器本地，请点右上角「未配置同步」设置', 'error', 5000);
+                return;
+            }
+            syncToGithub();
         }
 
         async function uploadIconToGithub(file) {
@@ -4900,10 +4981,28 @@
 
         let syncTimer = null;
         function autoSyncToGithub() {
-            if (!settings.githubRepo || !settings.githubToken) return;
+            if (!hasGithubSyncConfig()) {
+                syncStatus = 'dirty';
+                updateSyncIndicator();
+                showToast('未配置 GitHub Token，修改仅保存在本地（请点右上角配置同步）', 'error', 4200);
+                return;
+            }
             if (syncTimer) clearTimeout(syncTimer);
-            syncTimer = setTimeout(() => { syncToGithub(); }, 1800);
+            syncStatus = 'syncing';
+            updateSyncIndicator();
+            syncTimer = setTimeout(() => {
+                syncTimer = null;
+                syncToGithub();
+            }, 500);
         }
+
+        // 防止正在同步时误刷新/关闭标签页丢失修改
+        window.addEventListener('beforeunload', function (e) {
+            if (syncInFlight || syncTimer) {
+                e.preventDefault();
+                e.returnValue = '';
+            }
+        });
 
         // ==================== 数据导入导出 ====================
         function exportData() {
