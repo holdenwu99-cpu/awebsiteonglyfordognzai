@@ -3,6 +3,14 @@
   "adminPasswordHash": "f6567c5ea67ab3a0a1b05bffa41da2ce78d02eefb522d9f3f2da3d9cb21a213b",
   "categories": [
     {
+      "id": "cat_1797987015532",
+      "name": "邮箱",
+      "icon": "",
+      "iconType": "emoji",
+      "iconEmoji": "",
+      "parent": null
+    },
+    {
       "id": "cat_1794631227625",
       "name": "视频",
       "icon": "",
@@ -29,14 +37,6 @@
     {
       "id": "cat_1795683955238",
       "name": "素材",
-      "icon": "",
-      "iconType": "emoji",
-      "iconEmoji": "",
-      "parent": null
-    },
-    {
-      "id": "cat_1797987015532",
-      "name": "邮箱",
       "icon": "",
       "iconType": "emoji",
       "iconEmoji": "",
