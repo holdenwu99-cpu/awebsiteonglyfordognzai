@@ -172,6 +172,17 @@
       "iconType": "emoji",
       "iconEmoji": "",
       "platform": "online"
+    },
+    {
+      "id": "1797986631628",
+      "name": "Netlify",
+      "url": "https://app.netlify.com/teams/holden-wu99/projects",
+      "category": "cat_1797986611172",
+      "desc": "网站托管",
+      "icon": "",
+      "iconType": "emoji",
+      "iconEmoji": "",
+      "platform": "online"
     }
   ]
 }
