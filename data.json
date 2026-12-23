@@ -191,6 +191,17 @@
       "iconType": "emoji",
       "iconEmoji": "",
       "platform": "online"
+    },
+    {
+      "id": "1797987044432",
+      "name": "Gmail",
+      "url": "https://mail.google.com/mail/u/0/#inbox",
+      "category": "cat_1797987015532",
+      "desc": "",
+      "icon": "",
+      "iconType": "emoji",
+      "iconEmoji": "",
+      "platform": "online"
     }
   ]
 }
