@@ -73,7 +73,7 @@
     },
     {
       "id": "1795243061506",
-      "name": "USALEARNS",
+      "name": "USA Learns",
       "url": "https://www.usalearns.org/student-home",
       "category": "cat_1795243039024",
       "desc": "英语学习",
@@ -84,7 +84,7 @@
     },
     {
       "id": "1795242998434",
-      "name": "ELEVENLABS",
+      "name": "ElevenLabs",
       "url": "https://elevenlabs.io/app/home",
       "category": "cat_1795243039024",
       "desc": "TTS",
@@ -95,7 +95,7 @@
     },
     {
       "id": "1795683007172",
-      "name": "RECORDLY",
+      "name": "Recordly",
       "url": "https://recordly.dev/",
       "category": "cat_1794631227625",
       "desc": "桌面录制，剪辑，丝滑放大",
@@ -139,7 +139,7 @@
     },
     {
       "id": "1796635245653",
-      "name": "FlOVA",
+      "name": "Flova",
       "url": "https://flova.tv/zh-CN/?_from=global",
       "category": "cat_1795242957687",
       "desc": "在线生视频",
@@ -150,10 +150,10 @@
     },
     {
       "id": "1796635295957",
-      "name": "FLOW",
+      "name": "Flow",
       "url": "https://flow.google.com/",
       "category": "cat_1795242957687",
-      "desc": "GOOGLE FLOW",
+      "desc": "Google Flow",
       "icon": "https://raw.githubusercontent.com/itskoda-lab/awebsiteonglyfordognzai/main/icons/icon_1796635358872.png",
       "iconType": "image",
       "iconEmoji": "",
