@@ -268,6 +268,17 @@
       "iconType": "emoji",
       "iconEmoji": "",
       "platform": "online"
+    },
+    {
+      "id": "1798285513779",
+      "name": "pingcode",
+      "url": "https://pkom20261226113744395.pingcode.com/pjm/projects/DEMO/backlog/7piFY89u",
+      "category": "cat_1797986611172",
+      "desc": "任务管理",
+      "icon": "",
+      "iconType": "emoji",
+      "iconEmoji": "",
+      "platform": "online"
     }
   ]
 }
