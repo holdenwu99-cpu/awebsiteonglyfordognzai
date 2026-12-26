@@ -127,11 +127,11 @@
       "platform": "online"
     },
     {
-      "id": "1796630844944",
-      "name": "Grammar",
-      "url": "https://test-english.com/grammar-points/",
+      "id": "1798253422860",
+      "name": "Progress",
+      "url": "https://docs.google.com/spreadsheets/u/0/",
       "category": "cat_1795243039024",
-      "desc": "Grammar Learning",
+      "desc": "进度追踪",
       "icon": "",
       "iconType": "emoji",
       "iconEmoji": "",
@@ -237,11 +237,11 @@
       "platform": "online"
     },
     {
-      "id": "1798253422860",
-      "name": "Progress",
-      "url": "https://docs.google.com/spreadsheets/u/0/",
+      "id": "1796630844944",
+      "name": "Grammar",
+      "url": "https://test-english.com/grammar-points/",
       "category": "cat_1795243039024",
-      "desc": "进度追踪",
+      "desc": "Grammar Learning",
       "icon": "",
       "iconType": "emoji",
       "iconEmoji": "",
