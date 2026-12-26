@@ -246,6 +246,17 @@
       "iconType": "emoji",
       "iconEmoji": "",
       "platform": "online"
+    },
+    {
+      "id": "1798284252932",
+      "name": "Github",
+      "url": "https://github.com/",
+      "category": "cat_1797986611172",
+      "desc": "我的仓库",
+      "icon": "",
+      "iconType": "emoji",
+      "iconEmoji": "",
+      "platform": "online"
     }
   ]
 }
